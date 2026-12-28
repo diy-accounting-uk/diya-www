@@ -25,11 +25,39 @@ const GA4_LINKER_DOMAINS = ["diyaccounting.co.uk", "spreadsheets.diyaccounting.c
 gtag("js", new Date());
 gtag("config", "G-C76HK806F1", { linker: { domains: GA4_LINKER_DOMAINS } });
 
+// The measurement ID is the live property's on every host that serves this file, so a test run or
+// a copy of the site on another host would count as a visitor if it loaded the tag. Each site that
+// sends to the live property carries the same block.
+const LIVE_SITE_HOSTS = [
+  "diyaccounting.co.uk",
+  "www.diyaccounting.co.uk",
+  "spreadsheets.diyaccounting.co.uk",
+  "submit.diyaccounting.co.uk",
+  "diya-gl.co.uk",
+  "www.diya-gl.co.uk",
+];
+
+function isLiveVisit(hostName, visitorKind) {
+  return LIVE_SITE_HOSTS.includes(hostName) && visitorKind !== "synthetic";
+}
+
+// The behaviour tests mark their session with this prefix.
+function isTestSession() {
+  try {
+    return sessionStorage.getItem("requestIdPrefix") === "test_";
+  } catch (error) {
+    console.warn("Failed to read the test mark from sessionStorage:", error);
+    return false;
+  }
+}
+
 // Dynamically load gtag.js (CSP: no inline scripts allowed)
-const script = document.createElement("script");
-script.async = true;
-script.src = "https://www.googletagmanager.com/gtag/js?id=G-C76HK806F1";
-document.head.appendChild(script);
+if (isLiveVisit(window.location.hostname, isTestSession() ? "synthetic" : "human")) {
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=G-C76HK806F1";
+  document.head.appendChild(script);
+}
 
 // CloudWatch RUM. GatewayStack overwrites /lib/rum-config.js at deploy time with the
 // app monitor id, identity pool and guest role; the committed copy sets no config, so

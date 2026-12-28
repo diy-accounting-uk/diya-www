@@ -26,6 +26,11 @@ describe("web/www.diyaccounting.co.uk/public/lib/analytics.js", () => {
       getItem: vi.fn(() => null),
     };
 
+    global.sessionStorage = {
+      getItem: vi.fn(() => null),
+    };
+    global.location = { hostname: "www.diyaccounting.co.uk" };
+
     global.document = {
       head: {
         appendChild: vi.fn((el) => headScripts.push(el)),
@@ -54,11 +59,31 @@ describe("web/www.diyaccounting.co.uk/public/lib/analytics.js", () => {
     });
   });
 
-  it("appends the gtag.js loader script", () => {
+  const gtagScript = () => headScripts.find((el) => el.src === "https://www.googletagmanager.com/gtag/js?id=G-C76HK806F1");
+
+  it.each(["diyaccounting.co.uk", "www.diyaccounting.co.uk"])("loads gtag.js on %s", (hostname) => {
+    global.location = { hostname };
     eval(scriptContent);
 
-    const gtagScript = headScripts.find((el) => el.src === "https://www.googletagmanager.com/gtag/js?id=G-C76HK806F1");
-    expect(gtagScript).toBeDefined();
+    expect(gtagScript()).toBeDefined();
+  });
+
+  it.each(["ci-gateway.diyaccounting.co.uk", "ci.diyaccounting.co.uk", "d111111abcdef8.cloudfront.net", "localhost", "127.0.0.1"])(
+    "loads no gtag.js on %s, and queues the calls as before",
+    (hostname) => {
+      global.location = { hostname };
+      eval(scriptContent);
+
+      expect(gtagScript()).toBeUndefined();
+      expect(global.dataLayer.some((args) => args[0] === "config")).toBe(true);
+    },
+  );
+
+  it("loads no gtag.js for a test session on a live host", () => {
+    global.sessionStorage.getItem = vi.fn((key) => (key === "requestIdPrefix" ? "test_" : null));
+    eval(scriptContent);
+
+    expect(gtagScript()).toBeUndefined();
   });
 
   it("appends a rum-config.js loader whose onload starts RUM init", () => {
