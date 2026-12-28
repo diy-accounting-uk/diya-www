@@ -1,0 +1,78 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+     Copyright (C) 2006-2026 DIY Accounting Limited -->
+# diya-www
+
+Gateway static site for [DIY Accounting](https://www.diyaccounting.co.uk) — the main marketing and information site.
+Update 2026-05-12T22:28Z
+
+## Architecture
+
+- **AWS CDK** (Java) deploys an S3 + CloudFront static site with OAC
+- **CloudFront Function** handles URL redirects (generated from `redirects.toml`)
+- **DNS** is managed separately by the [diya-root](https://github.com/diy-accounting-uk/diya-root) repository
+- **Account**: gateway (`283165661847`) in the DIY Accounting AWS Organization
+
+## Quick Start
+
+```bash
+npm install
+node scripts/build-gateway-redirects.cjs
+./mvnw clean verify
+npm run cdk:synth
+```
+
+## Project Structure
+
+```
+.github/workflows/     GitHub Actions (test + deploy)
+cdk-gateway/           CDK app configuration
+infra/main/java/       CDK Java stacks (GatewayStack)
+scripts/               Build and maintenance scripts
+web/www.diyaccounting.co.uk/
+  public/              Static site content (S3 document root)
+  redirects.toml       URL redirect configuration
+```
+
+## Testing
+
+| Command | Purpose |
+|---------|---------|
+| `npm test` | Unit tests — SEO validation + smoke tests |
+| `npm run test:browser` | Browser tests — HTML content validation (Playwright) |
+| `npm run test:gatewayBehaviour-local` | Behaviour tests against local server |
+| `ENVIRONMENT_NAME=ci npm run compliance:report-md` | Full compliance report (accessibility + security) |
+
+Start the local dev server with `npm start` (serves on port 3000).
+
+## Deployment
+
+Deployments run via GitHub Actions:
+
+- **test.yml** — Lint, format check, Maven build, CDK synth, unit/browser/behaviour tests
+- **deploy.yml** — CDK deploy to ci or prod (push to main, manual dispatch)
+
+OIDC authentication with `gateway-github-actions-role` and `gateway-deployment-role`.
+
+## Development Tools
+
+| Command | Purpose |
+|---------|---------|
+| `npm run formatting` | Check Prettier + Spotless formatting |
+| `npm run lint:workflows` | Validate GitHub Actions workflows |
+| `npm run resources:gateway` | Generate AWS resource catalogue |
+| `npm run update:java` | Update Maven dependencies |
+
+## Template Repository
+
+This repo can be used as a GitHub template for new CDK static sites. See [TEMPLATE.md](TEMPLATE.md) for full instructions.
+
+## Related Repositories
+
+| Repository | Purpose |
+|-----------|---------|
+| [diya-root](https://github.com/diy-accounting-uk/diya-root) | Route53 DNS records |
+| [diya-submit](https://github.com/diy-accounting-uk/diya-submit) | Submit application |
+
+## License
+
+Free to use, source available under the PolyForm Internal Use License. Copyright (C) 2006-2026 DIY Accounting Limited. See [LICENSE](LICENSE) for the full terms, which permit use for your own accounts and for accountants to prepare client accounts.

@@ -1,0 +1,14 @@
+build/
+coverage/
+node_modules/
+target/
+cdk.out/
+cdk-gateway.out/
+.*
+*.env
+*.md
+*.sh
+LICENSE
+pom.xml
+package-lock.json
+web/www.diyaccounting.co.uk/public/lib/cwr-*.js

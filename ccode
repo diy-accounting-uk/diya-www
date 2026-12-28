@@ -1,0 +1,39 @@
+#!/bin/bash
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+#
+# ccode: update Claude Code, then start it in this repository with the submit,
+# spreadsheets and private repositories added. --all adds ledger, www, root and the
+# archive too. --add-dir gives file access and loads each added repository's
+# skills, which every session pays for in its starting context; their CLAUDE.md
+# files stay unloaded, so a session pays for a sibling's rules only when it
+# invokes that sibling's orient-* skill.
+# Other arguments pass through to claude: ./ccode --all --model opus "fix the board"
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+workspace="$(dirname "$here")"
+repos="diya-submit diya-spreadsheets diya-private"
+extra_repos="diya-ledger diya-www diya-root diya-archive"
+
+claude_args=()
+for arg in "$@"; do
+  if [ "$arg" = "--all" ]; then
+    repos="$repos $extra_repos"
+  else
+    claude_args+=("$arg")
+  fi
+done
+
+add_dirs=()
+for repo in $repos; do
+  dir="$workspace/$repo"
+  if [ "$dir" != "$here" ] && [ -d "$dir" ]; then
+    add_dirs+=(--add-dir "$dir")
+  fi
+done
+
+unset CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD
+claude update
+cd "$here"
+exec claude ${add_dirs[@]+"${add_dirs[@]}"} ${claude_args[@]+"${claude_args[@]}"}

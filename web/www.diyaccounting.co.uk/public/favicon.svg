@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="DIY Accounting Limited family">
+  <rect x="176" y="48" width="288" height="288" rx="56" fill="#158484"/>
+  <rect x="48" y="176" width="288" height="288" rx="56" fill="#2c5aa0"/>
+  <rect x="176" y="176" width="160" height="160" fill="#1b2a41"/>
+</svg>

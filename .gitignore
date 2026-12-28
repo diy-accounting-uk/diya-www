@@ -1,0 +1,39 @@
+# Build output
+/target/
+/cdk-gateway.out/
+/dependency-reduced-pom.xml
+
+# Node
+/node_modules/
+
+# Environments
+/.env
+
+# IntelliJ
+/.idea/
+
+# macOS
+**/.DS_Store
+**/._*
+
+# Claude Code local files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# machine-local convenience symlinks to the skill docs, which really live at
+# .claude/skills/<name>/SKILL.md — recreate with `ln -s`, never commit
+
+# CDK output
+/cdk.out/
+
+# Generated diagrams
+*.drawio
+*.svg
+
+# Generated gateway redirect function (built from redirects.toml by scripts/build-gateway-redirects.cjs)
+web/www.diyaccounting.co.uk/redirect-function.js
+
+# Test output and reports
+web/www.diyaccounting.co.uk/public/tests/
+*.log
+/cdk-gateway-ci-gateway-GatewayStack.drawio.bak
