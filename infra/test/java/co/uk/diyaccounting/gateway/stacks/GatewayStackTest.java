@@ -114,7 +114,10 @@ class GatewayStackTest {
                                         "ViewerProtocolPolicy",
                                         "redirect-to-https",
                                         "FunctionAssociations",
-                                        Match.arrayWith(List.of(Match.objectLike(Map.of("EventType", "viewer-request")))))))))));
+                                        Match.arrayWith(
+                                                List.of(
+                                                        Match.objectLike(
+                                                                Map.of("EventType", "viewer-request")))))))))));
     }
 
     @Test
@@ -267,7 +270,8 @@ class GatewayStackTest {
                         Match.objectLike(Map.of(
                                 "Statement",
                                 List.of(Map.of(
-                                        "Action", List.of("cloudwatch:GetMetricData", "cloudwatch:GetMetricWidgetImage"),
+                                        "Action",
+                                                List.of("cloudwatch:GetMetricData", "cloudwatch:GetMetricWidgetImage"),
                                         "Effect", "Allow",
                                         "Resource", "*")))))));
         prodTemplate.hasOutput("ConsoleCaptureRoleArn", Match.anyValue());

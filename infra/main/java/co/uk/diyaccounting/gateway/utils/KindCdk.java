@@ -3,7 +3,6 @@
  * Copyright (C) 2006-2026 DIY Accounting Limited
  */
 
-
 package co.uk.diyaccounting.gateway.utils;
 
 import static co.uk.diyaccounting.gateway.utils.Kind.infof;

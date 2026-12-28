@@ -3,7 +3,6 @@
  * Copyright (C) 2006-2026 DIY Accounting Limited
  */
 
-
 package co.uk.diyaccounting.gateway;
 
 import static co.uk.diyaccounting.gateway.utils.Kind.envOr;
@@ -57,8 +56,7 @@ public class GatewayEnvironment {
                 envOr("PROD_METRICS_SINK_ARN", KindCdk.getContextValueString(app, "prodMetricsSinkArn", ""));
         var metricsSinkArn = "prod".equals(envName) ? prodMetricsSinkArn : ciMetricsSinkArn;
 
-        var gateway =
-                new GatewayEnvironment(app, envName, certificateArn, docRootPath, domainNames, metricsSinkArn);
+        var gateway = new GatewayEnvironment(app, envName, certificateArn, docRootPath, domainNames, metricsSinkArn);
         app.synth();
         infof("CDK synth complete for gateway environment");
     }

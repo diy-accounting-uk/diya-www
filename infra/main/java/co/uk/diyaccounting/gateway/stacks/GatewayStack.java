@@ -366,8 +366,17 @@ public class GatewayStack extends Stack {
                 .exclude(List.of("lib/rum-config.js", ".well-known/oauth-protected-resource"))
                 .destinationBucket(this.originBucket)
                 .distribution(distribution)
-                .distributionPaths(
-                        List.of("/index.html", "/about.html", "/gateway.css", "/lib/*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/cy/*", "/.well-known/*"))
+                .distributionPaths(List.of(
+                        "/index.html",
+                        "/about.html",
+                        "/gateway.css",
+                        "/lib/*",
+                        "/robots.txt",
+                        "/sitemap.xml",
+                        "/llms.txt",
+                        "/llms-full.txt",
+                        "/cy/*",
+                        "/.well-known/*"))
                 .retainOnDelete(true)
                 .expires(Expiration.after(Duration.minutes(5)))
                 .prune(false)
