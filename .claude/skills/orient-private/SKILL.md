@@ -1,6 +1,6 @@
 ---
 name: orient-private
-description: "Read before reading, writing or moving any file in ../diya-private (regulator correspondence, strategy, finance, security findings, session reports, archived engineering plans, operator briefs): that repository has no CLAUDE.md, so this says which workspace docs apply."
+description: "Read before reading, writing or moving any file in ../diya-private (regulator correspondence, strategy, finance, security findings, session reports, archived engineering plans, operator briefs): this says what to read there first."
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
@@ -9,11 +9,11 @@ description: "Read before reading, writing or moving any file in ../diya-private
 
 `../diya-private` holds documents only: correspondence, evidence, strategy, finance packs, security reviews, session reports and archived engineering plans. It has no build, no tests and no workflows.
 
-It has no CLAUDE.md. The workspace rules in `../CLAUDE_WORKSPACE.md` apply, and they win over the rules of the repository you started in, wherever they differ.
+Its own `CLAUDE.md` holds the rules for work in it, and they win over the rules of the repository you started in, wherever they differ.
 
 ## Read first, in order
 
-1. `../CLAUDE_WORKSPACE.md`, sections "Context Survival", "Workspace Structure", "Git Workflow", "Writing style".
+1. `../diya-private/CLAUDE.md`, which is complete on its own.
 2. `../diya-private/README.md`, the folder map and the list of what lives elsewhere.
 3. The folder for the job: `sessions/` (session reports), `security/` (findings), `operator/` (briefs, runbook), `engineering/` (archived plans and backlog), `strategy/`, `finance/`, `hmrc/`, `companies-house/`.
 

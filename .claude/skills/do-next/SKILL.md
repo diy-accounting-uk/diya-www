@@ -23,7 +23,7 @@ are `PLAN_*.md` files at this repo's root.
 
 - `NEXT.md`'s **Open items** section has one or more entries and nobody is actively working them.
 - A prior batch just landed and items remain — dispatch the next batch rather than stopping (see
-  the workspace `CLAUDE.md`'s "an approved plan is authorization" rule).
+  this repository's `CLAUDE.md`'s "an approved plan is authorization" rule).
 - The operator asks to "work the backlog", "clear NEXT.md", or names this skill directly.
 
 ## Procedure
@@ -41,7 +41,7 @@ are `PLAN_*.md` files at this repo's root.
    tracks that both need to touch the same file are a merge-collision risk, not two independent
    tracks — either sequence them or scope each to non-overlapping regions and say so in both
    briefs.
-4. **Pick each track's model tier deliberately**, per the workspace `CLAUDE.md`'s coordinator
+4. **Pick each track's model tier deliberately**, per this repository's `CLAUDE.md`'s coordinator
    ladder — group tracks needing similar depth so one hard track doesn't price a whole batch at
    the top tier:
    - **Opus** — novel design work: a new CDK construct, a decision with real architectural

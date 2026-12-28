@@ -164,7 +164,7 @@ Each subdirectory is its own git repository in the `diy-accounting-uk` GitHub or
 - `homebrew-diya-gl/`: the Homebrew tap for `diya-gl`; `Formula/diya-gl.rb` is generated from the npm registry. The checkout can be behind, so read `origin/main`.
 - `diya-submit-plugin/`: the public copy of submit's `plugins/diya-submit/`, written by submit's `sync-plugin-repo.yml`. Change the plugin in submit.
 
-Read a repository's `CLAUDE.md` before you work in it. Never search or read `node_modules/`, `target/` or generated package output. To find a document under `drive/`, look in `drive/MANIFEST.md` or use corpus search first. The workspace root's `.claude/skills/` holds the maintenance skills `repo-sync`, `gitlab-sync`, `drive-sync`, `mail-sync` and `reindex`.
+Read a repository's `CLAUDE.md` before you work in it. Never search or read `node_modules/`, `target/` or generated package output. To find a document under `drive/`, look in `drive/MANIFEST.md` or use corpus search first. The maintenance skills `repo-sync`, `gitlab-sync`, `drive-sync`, `mail-sync` and `reindex` are in `../diya-repositoryminus1/.claude/skills/`.
 
 ### Corpus search
 
