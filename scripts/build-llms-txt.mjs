@@ -10,7 +10,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as cheerio from "cheerio";
+import { parseDocument } from "htmlparser2";
+import { selectAll, selectOne } from "css-select";
+import { textContent } from "domutils";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLIC_DIR = join(ROOT, "web", "www.diyaccounting.co.uk", "public");
@@ -41,11 +43,13 @@ function squash(text) {
   return text.replace(/\s+/g, " ").trim();
 }
 
+function spanTexts(element) {
+  return element.children.filter((child) => child.type === "tag" && child.name === "span").map((span) => squash(textContent(span)));
+}
+
 export function sitemapUrls(xml) {
-  const $ = cheerio.load(xml, { xml: true });
-  return $("url > loc")
-    .map((index, element) => $(element).text().trim())
-    .get();
+  const document = parseDocument(xml, { xmlMode: true });
+  return selectAll("url > loc", document, { xmlMode: true }).map((element) => textContent(element).trim());
 }
 
 export function pageFile(url) {
@@ -54,29 +58,25 @@ export function pageFile(url) {
 }
 
 export function pageTitle(html) {
-  return squash(cheerio.load(html)("title").first().text());
+  const title = selectOne("title", parseDocument(html));
+  return squash(title ? textContent(title) : "");
 }
 
 export function pageDescription(html) {
-  return squash(cheerio.load(html)('meta[name="description"]').first().attr("content"));
+  return squash(selectOne('meta[name="description"]', parseDocument(html)).attribs.content);
 }
 
-function linkLabel($, anchor) {
-  const spans = $(anchor).children("span");
-  return spans.length > 0
-    ? spans
-        .map((index, span) => squash($(span).text()))
-        .get()
-        .join(": ")
-    : squash($(anchor).text());
+function linkLabel(anchor) {
+  const spans = spanTexts(anchor);
+  return spans.length > 0 ? spans.join(": ") : squash(textContent(anchor));
 }
 
-function inlineMarkdown($, node, pageUrl) {
+function inlineMarkdown(node, pageUrl) {
   if (node.type === "text") return node.data;
   if (node.type !== "tag" || SKIPPED_TAGS.has(node.name)) return "";
   if (node.name === "br") return LINE_BREAK;
-  if (node.name === "a") return `[${linkLabel($, node)}](${new URL($(node).attr("href"), pageUrl).href})`;
-  const inner = node.children.map((child) => inlineMarkdown($, child, pageUrl)).join("");
+  if (node.name === "a") return `[${linkLabel(node)}](${new URL(node.attribs.href, pageUrl).href})`;
+  const inner = node.children.map((child) => inlineMarkdown(child, pageUrl)).join("");
   return node.name === "strong" ? `**${inner}**` : inner;
 }
 
@@ -89,7 +89,7 @@ function tidyLines(text) {
 }
 
 export function pageMarkdown(html, pageUrl) {
-  const $ = cheerio.load(html);
+  const document = parseDocument(html);
   const blocks = [];
   let inline = "";
   const flush = () => {
@@ -109,18 +109,20 @@ export function pageMarkdown(html, pageUrl) {
     if (node.type !== "tag" || SKIPPED_TAGS.has(node.name)) return;
     const heading = node.name.match(/^h([1-6])$/);
     if (heading) {
-      push(`${"#".repeat(Number(heading[1]))} ${squash(inlineMarkdown($, node, pageUrl))}`);
-    } else if (node.name === "li" || (node.name === "a" && $(node).hasClass("gateway-btn"))) {
-      push(`- ${squash(inlineMarkdown($, node, pageUrl))}`);
+      push(`${"#".repeat(Number(heading[1]))} ${squash(inlineMarkdown(node, pageUrl))}`);
+    } else if (node.name === "li" || (node.name === "a" && node.attribs.class?.split(/\s+/).includes("gateway-btn"))) {
+      push(`- ${squash(inlineMarkdown(node, pageUrl))}`);
     } else if (BLOCK_TAGS.has(node.name)) {
       flush();
       node.children.forEach(walk);
       flush();
     } else {
-      inline += inlineMarkdown($, node, pageUrl);
+      inline += inlineMarkdown(node, pageUrl);
     }
   };
-  $("main").first().children().toArray().forEach(walk);
+  selectOne("main", document)
+    ?.children.filter((child) => child.type === "tag")
+    .forEach(walk);
   flush();
   return blocks
     .map((block, index) => (index > 0 && block.startsWith("- ") && blocks[index - 1].startsWith("- ") ? `\n${block}` : `\n\n${block}`))
@@ -129,15 +131,11 @@ export function pageMarkdown(html, pageUrl) {
 }
 
 function productLink(indexHtml, origin) {
-  const $ = cheerio.load(indexHtml);
-  const anchor = $("a[href]")
-    .toArray()
-    .find((element) => new URL($(element).attr("href"), `${SITE_ORIGIN}/`).origin === origin);
+  const anchor = selectAll("a[href]", parseDocument(indexHtml)).find(
+    (element) => new URL(element.attribs.href, `${SITE_ORIGIN}/`).origin === origin,
+  );
   if (!anchor) throw new Error(`index.html has no link to ${origin}`);
-  const [title, subtitle] = $(anchor)
-    .children("span")
-    .map((index, span) => squash($(span).text()))
-    .get();
+  const [title, subtitle] = spanTexts(anchor);
   return { title, subtitle };
 }
 
@@ -151,7 +149,7 @@ export function loadPages(publicDir = PUBLIC_DIR) {
 
 export function renderLlmsTxt(pages) {
   const index = pages.find((page) => page.url === `${SITE_ORIGIN}/`);
-  const siteName = cheerio.load(index.html)('meta[property="og:site_name"]').attr("content");
+  const siteName = selectOne('meta[property="og:site_name"]', parseDocument(index.html)).attribs.content;
   const submit = productLink(index.html, SUBMIT_ORIGIN);
   const spreadsheets = productLink(index.html, SPREADSHEETS_ORIGIN);
   const summary =
