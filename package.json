@@ -72,13 +72,13 @@
   },
   "overrides": {
     "basic-ftp": ">=5.2.0",
-    "minimatch": "^11.0.7",
+    "minimatch": "^11.0.25",
     "glob": "^14.0.6",
     "eslint": {
-      "minimatch": "^11.0.7"
+      "minimatch": "^11.0.25"
     },
     "@eslint/config-array": {
-      "minimatch": "^11.0.7"
+      "minimatch": "^11.0.25"
     },
     "cross-spawn": "^7.1.1",
     "axios": "^1.22.0"
